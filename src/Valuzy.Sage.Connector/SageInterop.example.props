@@ -1,0 +1,15 @@
+<Project>
+  <!-- Exemplo do formato, com nomes da amostra Sage. Substituir pelos identificadores do build instalado. -->
+  <ItemGroup>
+    <Reference Include="S50cAPI22">
+      <HintPath>$(SAGE_INTEROP_DIR)\S50cAPI22.dll</HintPath>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="GesAPIInterfaces22">
+      <HintPath>$(SAGE_INTEROP_DIR)\GesAPIInterfaces22.dll</HintPath>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

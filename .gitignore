@@ -1,0 +1,12 @@
+.vs/
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+*.user
+*.local.props
+*.local.config
+.env
+.env.*
+Interops/
