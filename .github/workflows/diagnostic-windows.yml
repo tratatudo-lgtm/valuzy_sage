@@ -1,0 +1,48 @@
+# Ativado após confirmação da visibilidade pública pelo proprietário.
+# Só executa para etiqueta explícita no PR #1; runner Windows standard.
+name: Sage diagnostic Windows candidate
+on:
+  pull_request:
+    branches: [main]
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sage-diagnostic-candidate
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event.label.name == 'build-diagnostic-once' && github.event.pull_request.number == 1 && github.event.pull_request.head.ref == 'feature/sage-diagnostic-v0.1' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Build and self-test
+        id: candidate
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $isolated = Join-Path $env:RUNNER_TEMP ('valuzy-' + [Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $isolated | Out-Null
+          $env:TEMP = $isolated
+          $env:TMP = $isolated
+          & .\scripts\build-diagnostic.ps1
+          $zip = @(Get-ChildItem -LiteralPath $isolated -Recurse -File -Filter 'Valuzy-Sage-Diagnostic-v0.1-CANDIDATO.zip')
+          if ($zip.Count -ne 1) { throw 'Expected exactly one fresh candidate ZIP.' }
+          if ($zip[0].Length -gt 10MB) { throw 'Candidate ZIP exceeds 10 MiB.' }
+          "zip=$($zip[0].FullName)" >> $env:GITHUB_OUTPUT
+      - name: Store candidate (not a release)
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: Valuzy-Sage-Diagnostic-v0.1-CANDIDATO
+          path: ${{ steps.candidate.outputs.zip }}
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
