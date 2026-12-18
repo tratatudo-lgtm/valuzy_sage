@@ -17,12 +17,22 @@ msbuild src\Valuzy.Sage.Diagnostic\Valuzy.Sage.Diagnostic.csproj /restore /p:Con
 ```
 O executável encontra-se em bin/x86/Release/net48 ou bin/Release/net48, conforme a configuração MSBuild. Usar o caminho efetivamente produzido. Não distribuir até rever e testar o binário.
 
+
+### Compilação, teste e ZIP num único passo
+Numa cópia limpa da branch, numa máquina Windows de desenvolvimento com Visual Studio 2022/MSBuild e targeting pack 4.8 já instalados, abrir PowerShell na raiz do repositório e executar:
+
+```powershell
+.\scripts\build-diagnostic.ps1
+```
+
+O script usa uma pasta temporária única e fonte NuGet exclusivamente local, compila x86, executa o self-test e só cria o ZIP CANDIDATO se ambos passarem. O pacote inclui as instruções, o executável, a configuração se existir e SHA256SUMS.txt; o hash do ZIP é apresentado no terminal. Não instala ferramentas, não cria workflow automático e não altera Sage. O candidato não está assinado digitalmente e requer validação manual antes de ser entregue. Não desativar políticas PowerShell, SmartScreen ou antivírus para o executar.
+
 ## Teste automatizado sem Sage
 ```powershell
 $p = Start-Process -FilePath ".\Valuzy-Sage-Diagnostic.exe" -ArgumentList "--self-test" -Wait -PassThru
 if ($p.ExitCode -ne 0) { throw "Self-test falhou: $($p.ExitCode)" }
 ```
-Executar na pasta do binário. Testa deteção de nomes, versões, recusa de caminhos remotos/relativos e relatório inconclusivo. Não inicializa Sage. Código 0 = passou, 1 = falhou, 2 = argumento inválido.
+Executar na pasta do binário. Testa deteção de nomes, versões, recusa de caminhos remotos/relativos e relatório inconclusivo. Inclui ainda uma pesquisa de ficheiros fictícios temporários, com teste de profundidade e exclusão de dados não necessários. Não inicializa Sage. Código 0 = passou, 1 = falhou, 2 = argumento inválido.
 
 ## Validação manual antes de entregar
 1. Windows sem Sage: abrir, iniciar, confirmar resultado inconclusivo e ausência de dados pessoais.
