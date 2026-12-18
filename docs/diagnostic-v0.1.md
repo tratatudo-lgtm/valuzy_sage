@@ -44,3 +44,6 @@ Executar na pasta do binário. Testa deteção de nomes, versões, recusa de cam
 7. Só depois de aprovação do informático, preparar fase 0.2: validar licença e Interops do build exato, inicializar COM numa empresa de testes e consultar um cliente, um artigo e uma fatura fictícios. Não emitir documentos.
 
 A v0.1 não executa teste HTTPS nem testa acesso à API. É deliberadamente offline. Sem workflow automático ou novos serviços pagos.
+
+## CI Windows opcional (inativo)
+O modelo `docs/ci/diagnostic-windows.yml.example` não é um workflow ativo. Só copiar para `.github/workflows/diagnostic-windows.yml` na branch do PR #1 após confirmar saldo gratuito suficiente, orçamento de despesa $0 e bloqueio de utilização excedente no GitHub Actions (incluindo armazenamento). Verificar também ausência de outros orçamentos conflituantes. A compilação é iniciada exclusivamente pela etiqueta `build-diagnostic-once` aplicada ao PR #1, não por push. Runner Windows standard, limite de 10 minutos, ZIP até 10 MiB e retenção de 1 dia. Não publicar release nem tornar repositório público. Se falhar, rever primeiro logs e saldo antes de repetir. Modelo validado apenas como YAML; execução pendente.
