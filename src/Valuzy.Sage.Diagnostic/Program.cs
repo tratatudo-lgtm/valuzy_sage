@@ -194,7 +194,41 @@ namespace Valuzy.Sage.Diagnostic
                 !Scanner.SafeLocalDirectory(@"\\?\C:\", out _) &&
                 !Scanner.SafeLocalDirectory(@"C:relativo", out _) &&
                 report.Contains("NÃO TESTADOS") && report.Contains("inconclusivo") &&
-                !report.Contains("compatibilidade confirmada");
+                !report.Contains("compatibilidade confirmada") && FixtureTest();
+        }
+
+        // Exercita uma pesquisa real em ficheiros de teste próprios. Sem registo, Sage ou rede.
+        private static bool FixtureTest()
+        {
+            var root = Path.Combine(Path.GetTempPath(), "valuzy-sage-test-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                if (!Scanner.SafeLocalDirectory(Path.GetTempPath(), out _)) return false;
+                Directory.CreateDirectory(root);
+                var level2 = Directory.CreateDirectory(Path.Combine(root, "nivel1", "nivel2")).FullName;
+                var level3 = Directory.CreateDirectory(Path.Combine(level2, "nivel3")).FullName;
+                var executable = typeof(Program).Assembly.Location;
+                // Copies of our own executable, renamed for metadata-only inspection.
+                File.Copy(executable, Path.Combine(root, "S50cAPI22.dll"));
+                File.Copy(executable, Path.Combine(level2, "GesAPIInterfaces22.dll"));
+                File.Copy(executable, Path.Combine(level3, "S50cAPI9999.dll"));
+                File.WriteAllText(Path.Combine(root, "cliente-ficticio.txt"), "NAO_INCLUIR_NO_RELATORIO");
+                var inventory = new Inventory();
+                Scanner.ScanRoots(new[] { root }, inventory);
+                var report = inventory.Report();
+                return inventory.Libraries.Count == 2 &&
+                    inventory.Libraries.Any(x => x.StartsWith("S50cAPI22.dll |", StringComparison.Ordinal)) &&
+                    inventory.Libraries.Any(x => x.StartsWith("GesAPIInterfaces22.dll |", StringComparison.Ordinal)) &&
+                    inventory.ScanErrors == 0 && !inventory.Limited &&
+                    !report.Contains(root) && !report.Contains("S50cAPI9999") &&
+                    !report.Contains("cliente-ficticio") && !report.Contains("NAO_INCLUIR_NO_RELATORIO");
+            }
+            catch (Exception) { return false; }
+            finally
+            {
+                // Remove only this self-test's unique temporary fixture.
+                if (Directory.Exists(root)) Directory.Delete(root, true);
+            }
         }
     }
 
